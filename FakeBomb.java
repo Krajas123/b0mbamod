@@ -73,6 +73,14 @@ public final class FakeBomb {
         return Math.min(TOTAL_MS, System.currentTimeMillis() - b.start);
     }
 
+    /** Zgodnosc ze starszymi wersjami okna: -1 = nie wystartowano, 0..1 = w trakcie, 2 = koniec */
+    public static float progress(String nick) {
+        long el = elapsed(nick);
+        if (el < 0) return -1f;
+        if (el >= TOTAL_MS) return 2f;
+        return el / (float) TOTAL_MS;
+    }
+
     public static boolean playerNearby(String nick) {
         return find(MinecraftClient.getInstance(), norm(nick)) != null;
     }
@@ -137,42 +145,12 @@ public final class FakeBomb {
 
             if (!b.init) {
                 b.init = true;
-                b.hang = !target.isOnGround();   // skakal -> wisi w powietrzu
-                b.baseY = target.getY();
+                b.baseY = target.getY();   // stoi / wisi / leci na elytrach - zostaje dokladnie tu
                 capture(b, target, 0, 0);
-                b.frozen = true;
-                b.stateTicks = 0;
             }
 
-            if (b.hang) {
-                // wisi w miejscu z drobnym drzeniem
-                pin(b, target,
-                    (r.nextDouble() - 0.5) * 0.06, (r.nextDouble() - 0.5) * 0.04, (r.nextDouble() - 0.5) * 0.06);
-                continue;
-            }
-
-            // na ziemi: dlugie zamrozenia + szarpniecia do prawdziwej pozycji
-            // dopoki stoi na ziemi, zapamietuj wysokosc; gdy ziemia zniknie - lewituje na tej wysokosci
-            if (target.isOnGround()) b.baseY = target.getY();
-            if (--b.stateTicks <= 0) {
-                if (b.frozen) {
-                    b.frozen = false;
-                    b.stateTicks = 3 + r.nextInt(3);
-                } else {
-                    b.frozen = true;
-                    b.stateTicks = 14 + r.nextInt(23);
-                    double ang = r.nextDouble() * Math.PI * 2;
-                    double dist = 0.3 + r.nextDouble() * 0.7;
-                    capture(b, target, Math.cos(ang) * dist, Math.sin(ang) * dist);
-                }
-            }
-            if (b.frozen) {
-                pin(b, target, 0, 0, 0);
-            } else {
-                // szarpniecie na boki, ale wysokosc zostaje (nie spada, gdy rozkopiesz bloki)
-                target.setPosition(target.getX(), b.baseY, target.getZ());
-                target.setVelocity(0, 0, 0);
-            }
+            // stoi w miejscu: nawet bez bloku pod nim lewituje, na elytrach tez wisi
+            pin(b, target, 0, 0, 0);
         }
     }
 }
