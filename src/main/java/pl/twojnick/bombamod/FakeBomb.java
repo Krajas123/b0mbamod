@@ -13,7 +13,7 @@ import java.util.concurrent.ThreadLocalRandom;
 
 /** Stan efektu - wszystko lokalne, tylko wizualne. */
 public final class FakeBomb {
-    public static final long LAG_MS = 10_000;   // caly efekt: 10 s mocnych lagow
+    public static final long LAG_MS = 10_000;   // caly efekt: 10 s zamrozenia
     public static final long TOTAL_MS = 10_000; // po 10 s gracz jest wyrzucany
 
     private static final class Bomb {
@@ -85,7 +85,7 @@ public final class FakeBomb {
         return find(MinecraftClient.getInstance(), norm(nick)) != null;
     }
 
-    /** Wolane co klatke z mixina - gracz jest ukryty dopiero po fazie lagow. */
+    /** Wolane co klatke z mixina - gracz jest ukryty dopiero po fazie zamrozenia. */
     public static boolean shouldHide(PlayerEntity p) {
         if (RUNNING.isEmpty() && KICKED.isEmpty()) return false;
         for (String k : KICKED) {
